@@ -1,16 +1,12 @@
 import { flagUrl, SHAPES, type Country } from '../countries';
+import { ShapeSvg } from './ShapeSvg';
 
 export function Flag({ country, alt }: { country: Country; alt: string }) {
   return <img className="flag" src={flagUrl(country.code)} alt={alt} draggable={false} />;
 }
 
 export function CountryShape({ country, label }: { country: Country; label: string }) {
-  const { w, h, d } = SHAPES[country.code];
-  return (
-    <svg className="shape" viewBox={`-4 -4 ${w + 8} ${h + 8}`} role="img" aria-label={label}>
-      <path fillRule="evenodd" d={d} />
-    </svg>
-  );
+  return <ShapeSvg shape={SHAPES[country.code]} label={label} />;
 }
 
 /** 通称を大きく、その下に正式名称を小さく。同じ国は1行だけにする。capital を付けると首都も出す */

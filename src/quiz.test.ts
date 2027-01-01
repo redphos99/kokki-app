@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTRIES, SHAPES } from './countries';
-import { generateQuestions, isCorrect, looksSimilar, SIMILAR_FLAGS, type Mode } from './quiz';
+import { hasEasyCapital, PREFECTURES, type Prefecture } from './prefectures';
+import { generateQuestions, isCorrect, isCountry, looksSimilar, SIMILAR_FLAGS, type Mode } from './quiz';
 
 /** 毎回同じ結果になる乱数 */
 function seeded(seed: number) {
@@ -47,10 +48,24 @@ describe('国のデータ', () => {
   });
 });
 
-describe.each<Mode>(['flag', 'shape', 'capital'])('出題（%s）', (mode) => {
+const WORLD: Mode[] = ['flag', 'shape', 'capital'];
+const JAPAN: Mode[] = ['pref-shape', 'pref-capital', 'pref-famous'];
+
+describe.each<Mode>([...WORLD, ...JAPAN])('出題（%s）', (mode) => {
   const rounds = Array.from({ length: 500 }, (_, i) => generateQuestions(mode, seeded(i)));
 
-  it('10問で、同じ国は1回だけ', () => {
+  it('世界のモードには国だけ、日本のモードには都道府県だけが出る', () => {
+    for (const q of rounds.flat()) {
+      for (const c of q.choices) expect(isCountry(c)).toBe(WORLD.includes(mode));
+    }
+  });
+
+  it('どの国・県も出題される', () => {
+    const seen = new Set(rounds.flat().map((q) => q.answer.code));
+    expect(seen.size).toBe(WORLD.includes(mode) ? COUNTRIES.length : PREFECTURES.length);
+  });
+
+  it('10問で、同じ国や県は1回だけ', () => {
     for (const qs of rounds) {
       expect(qs).toHaveLength(10);
       expect(new Set(qs.map((q) => q.answer.code)).size).toBe(10);
@@ -74,9 +89,30 @@ describe.each<Mode>(['flag', 'shape', 'capital'])('出題（%s）', (mode) => {
 it('国旗の四択に、似た国旗が並ばない', () => {
   for (let i = 0; i < 500; i++) {
     for (const { choices } of generateQuestions('flag', seeded(i))) {
-      for (const a of choices) for (const b of choices) {
+      const countries = choices.filter(isCountry);
+      for (const a of countries) for (const b of countries) {
         if (a !== b) expect(looksSimilar(a, b)).toBe(false);
       }
     }
   }
+});
+
+describe('県庁所在地の出題', () => {
+  const rounds = Array.from({ length: 500 }, (_, i) => generateQuestions('pref-capital', seeded(i)));
+  const isEasy = (p: unknown) => hasEasyCapital(p as Prefecture);
+
+  it('10問中7問は、県名と県庁所在地の名前が違う県', () => {
+    for (const qs of rounds) expect(qs.filter((q) => !isEasy(q.answer))).toHaveLength(7);
+  });
+
+  it('やさしい問題が、いつも同じ順番に出ない', () => {
+    const counts = Array.from({ length: 10 }, (_, i) => rounds.filter((qs) => isEasy(qs[i].answer)).length);
+    for (const n of counts) expect(n / 500).toBeCloseTo(0.3, 0.9);
+  });
+
+  it('間違いの選択肢に、名前で別の県だと分かるものが入らない', () => {
+    for (const q of rounds.flat()) {
+      for (const c of q.choices) if (c !== q.answer) expect(isEasy(c)).toBe(false);
+    }
+  });
 });

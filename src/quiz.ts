@@ -1,20 +1,30 @@
 import { COUNTRIES, type Country } from './countries';
+import { hasEasyCapital, PREFECTURES, type Prefecture } from './prefectures';
 
 /** flag: 国名 → 国旗 / shape: 国の形 → 国名 / capital: 国名 → 首都 */
-export type Mode = 'flag' | 'shape' | 'capital';
+export type WorldMode = 'flag' | 'shape' | 'capital';
+/** pref-shape: 形 → 県名 / pref-capital: 県名 → 県庁所在地 / pref-famous: 有名なもの → 県名 */
+export type JapanMode = 'pref-shape' | 'pref-capital' | 'pref-famous';
+export type Mode = WorldMode | JapanMode;
+
+/** 問題になるもの。国か都道府県 */
+export type Place = Country | Prefecture;
+export const isCountry = (p: Place): p is Country => 'formal' in p;
 
 export interface Question {
-  answer: Country;
-  choices: Country[];
+  answer: Place;
+  choices: Place[];
 }
 
 export interface Answer {
   question: Question;
-  picked: Country;
+  picked: Place;
 }
 
 export const QUESTION_COUNT = 10;
 export const CHOICE_COUNT = 4;
+/** 県庁所在地の10問のうち、県名と名前が違う県から出す数 */
+export const HARD_CAPITAL_COUNT = 7;
 
 /** 見分けにくい国旗の組。同じ問題の選択肢には並べない */
 export const SIMILAR_FLAGS: readonly (readonly string[])[] = [
@@ -40,20 +50,51 @@ function shuffle<T>(items: readonly T[], rand: () => number): T[] {
   return copy;
 }
 
-function makeChoices(answer: Country, mode: Mode, rand: () => number): Country[] {
+function makeChoices<T extends Place>(
+  answer: T,
+  pool: readonly T[],
+  rand: () => number,
+  clashes: (a: T, b: T) => boolean = () => false,
+): T[] {
   const choices = [answer];
-  for (const c of shuffle(COUNTRIES, rand)) {
+  for (const c of shuffle(pool, rand)) {
     if (choices.length === CHOICE_COUNT) break;
     if (choices.includes(c)) continue;
-    if (mode === 'flag' && choices.some((x) => looksSimilar(x, c))) continue;
+    if (choices.some((x) => clashes(x, c))) continue;
     choices.push(c);
   }
   return shuffle(choices, rand);
 }
 
-/** 同じ国が2回出ないように、1回分の問題を作る */
-export function generateQuestions(mode: Mode, rand: () => number = Math.random): Question[] {
+function worldQuestions(mode: WorldMode, rand: () => number): Question[] {
   return shuffle(COUNTRIES, rand)
     .slice(0, QUESTION_COUNT)
-    .map((answer) => ({ answer, choices: makeChoices(answer, mode, rand) }));
+    .map((answer) => ({
+      answer,
+      choices: makeChoices(answer, COUNTRIES, rand, mode === 'flag' ? looksSimilar : undefined),
+    }));
+}
+
+function capitalQuestions(rand: () => number): Question[] {
+  const all = shuffle(PREFECTURES, rand);
+  const hard = all.filter((p) => !hasEasyCapital(p));
+  const easy = all.filter(hasEasyCapital);
+  const answers = [...hard.slice(0, HARD_CAPITAL_COUNT), ...easy.slice(0, QUESTION_COUNT - HARD_CAPITAL_COUNT)];
+  // 「青森市」のように見ただけで別の県だと分かるものは、間違いの選択肢に使わない
+  return shuffle(answers, rand).map((answer) => ({ answer, choices: makeChoices(answer, hard, rand) }));
+}
+
+/** 同じ国や県が2回出ないように、1回分の問題を作る */
+export function generateQuestions(mode: Mode, rand: () => number = Math.random): Question[] {
+  switch (mode) {
+    case 'pref-capital':
+      return capitalQuestions(rand);
+    case 'pref-shape':
+    case 'pref-famous':
+      return shuffle(PREFECTURES, rand)
+        .slice(0, QUESTION_COUNT)
+        .map((answer) => ({ answer, choices: makeChoices(answer, PREFECTURES, rand) }));
+    default:
+      return worldQuestions(mode, rand);
+  }
 }

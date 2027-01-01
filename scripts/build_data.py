@@ -142,4 +142,5 @@ def main():
     print(f'{len(shapes)} か国、shapes.json {total // 1024} KB')
 
 
-main()
+if __name__ == '__main__':
+    main()

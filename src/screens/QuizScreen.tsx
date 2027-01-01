@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { flagUrl, type Country } from '../countries';
+import { flagUrl } from '../countries';
 import { CountryName, CountryShape, Flag } from '../components/Country';
 import { Hints } from '../components/Hints';
-import { isCorrect, type Answer, type Mode, type Question } from '../quiz';
+import { PrefectureName, PrefectureShape } from '../components/Prefecture';
+import { isCorrect, isCountry, type Answer, type Mode, type Place, type Question } from '../quiz';
 
 /** 正解してから次の問題へ進むまでの時間（正式名称を読めるように少し長め） */
 const NEXT_DELAY_MS = 2000;
@@ -11,7 +12,46 @@ const ASK: Record<Mode, string> = {
   flag: 'この国の国旗はどれ？',
   shape: 'この形の国はどこ？',
   capital: 'この国の首都はどこ？',
+  'pref-shape': 'この形の都道府県はどこ？',
+  'pref-capital': '県庁所在地はどこ？',
+  'pref-famous': 'この2つが有名なのはどこ？',
 };
+
+function Prompt({ mode, answer }: { mode: Mode; answer: Place }) {
+  if (!isCountry(answer)) {
+    if (mode === 'pref-shape') return <PrefectureShape prefecture={answer} label="都道府県の形" />;
+    if (mode === 'pref-famous') {
+      return (
+        <ul className="famous">
+          {answer.hints.map((hint) => (
+            <li key={hint}>{hint}</li>
+          ))}
+        </ul>
+      );
+    }
+    return (
+      <>
+        <PrefectureShape prefecture={answer} label="" />
+        <PrefectureName prefecture={answer} />
+      </>
+    );
+  }
+  if (mode === 'shape') {
+    return (
+      <>
+        <CountryShape country={answer} label="国の形" />
+        {/* 次の問題では閉じた状態に戻す */}
+        <Hints key={answer.code} hints={answer.hints} />
+      </>
+    );
+  }
+  return (
+    <>
+      {mode === 'capital' && <Flag country={answer} alt="" />}
+      <CountryName country={answer} />
+    </>
+  );
+}
 
 interface Props {
   mode: Mode;
@@ -22,7 +62,7 @@ interface Props {
 
 export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
   const [answers, setAnswers] = useState<Answer[]>([]);
-  const [picked, setPicked] = useState<Country | null>(null);
+  const [picked, setPicked] = useState<Place | null>(null);
 
   const question = questions[answers.length];
   const { answer, choices } = question;
@@ -47,17 +87,20 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
   // 国旗が遅れて出ないように、先に読み込んでおく
   useEffect(() => {
     const codes = questions.flatMap((q) => (mode === 'flag' ? q.choices : [q.answer]));
-    for (const c of codes) new Image().src = flagUrl(c.code);
+    for (const c of codes) if (isCountry(c)) new Image().src = flagUrl(c.code);
   }, [questions, mode]);
 
-  const stateOf = (c: Country) => {
+  const stateOf = (c: Place) => {
     if (!picked) return '';
     if (c.code === answer.code) return ' is-answer';
     return c.code === picked.code ? ' is-missed' : ' is-dim';
   };
 
+  const isShape = mode === 'shape' || mode === 'pref-shape';
+  const isCapital = mode === 'capital' || mode === 'pref-capital';
+
   return (
-    <main className={`screen quiz quiz-${mode}`}>
+    <main className={`screen quiz quiz-${mode}${isShape ? ' quiz-side' : ''}`}>
       <header className="top-bar">
         <button className="link-btn" onClick={onQuit}>
           やめる
@@ -70,18 +113,7 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
 
       <section className="question">
         <p className="ask">{ASK[mode]}</p>
-        {mode === 'shape' ? (
-          <>
-            <CountryShape country={answer} label="国の形" />
-            {/* 次の問題では閉じた状態に戻す */}
-            <Hints key={answer.code} hints={answer.hints} />
-          </>
-        ) : (
-          <>
-            {mode === 'capital' && <Flag country={answer} alt="" />}
-            <CountryName country={answer} />
-          </>
-        )}
+        <Prompt mode={mode} answer={answer} />
       </section>
 
       <div className="choices">
@@ -92,12 +124,12 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
             disabled={picked !== null}
             onClick={() => setPicked(c)}
           >
-            {mode === 'flag' ? (
+            {mode === 'flag' && isCountry(c) ? (
               <>
                 <Flag country={c} alt={picked ? c.name : `国旗 ${i + 1}`} />
                 {picked && <span className="flag-label">{c.name}</span>}
               </>
-            ) : mode === 'capital' ? (
+            ) : isCapital ? (
               c.capital
             ) : (
               c.name
@@ -110,8 +142,17 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
         {picked && (
           <>
             <strong className="verdict">{correct ? '正解！' : 'おしい！'}</strong>
-            <Flag country={answer} alt="" />
-            <CountryName country={answer} capital={mode === 'capital'} />
+            {isCountry(answer) ? (
+              <>
+                <Flag country={answer} alt="" />
+                <CountryName country={answer} capital={isCapital} />
+              </>
+            ) : (
+              <>
+                <PrefectureShape prefecture={answer} label="" />
+                <PrefectureName prefecture={answer} capital={isCapital} />
+              </>
+            )}
             {!correct && (
               <button className="btn btn-primary" onClick={next}>
                 次へ
