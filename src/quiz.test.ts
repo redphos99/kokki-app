@@ -13,15 +13,17 @@ function seeded(seed: number) {
 const flagFiles = Object.keys(import.meta.glob('../public/flags/*.svg'));
 
 describe('国のデータ', () => {
-  it('50か国あり、コードと通称が重複しない', () => {
+  it('50か国あり、コード・通称・首都が重複しない', () => {
     expect(COUNTRIES).toHaveLength(50);
     expect(new Set(COUNTRIES.map((c) => c.code)).size).toBe(50);
     expect(new Set(COUNTRIES.map((c) => c.name)).size).toBe(50);
+    expect(new Set(COUNTRIES.map((c) => c.capital)).size).toBe(50);
   });
 
-  it('全部の国に正式名称・国旗・形がある', () => {
+  it('全部の国に正式名称・首都・国旗・形がある', () => {
     for (const c of COUNTRIES) {
       expect(c.formal, c.name).not.toBe('');
+      expect(c.capital, c.name).toBeTruthy();
       expect(flagFiles, c.name).toContain(`../public/flags/${c.code}.svg`);
       expect(SHAPES[c.code]?.d, c.name).toMatch(/^M.+Z$/);
     }
@@ -33,7 +35,7 @@ describe('国のデータ', () => {
   });
 });
 
-describe.each<Mode>(['flag', 'shape'])('出題（%s）', (mode) => {
+describe.each<Mode>(['flag', 'shape', 'capital'])('出題（%s）', (mode) => {
   const rounds = Array.from({ length: 500 }, (_, i) => generateQuestions(mode, seeded(i)));
 
   it('10問で、同じ国は1回だけ', () => {

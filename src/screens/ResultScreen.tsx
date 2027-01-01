@@ -1,7 +1,8 @@
 import { CountryName, CountryShape, Flag } from '../components/Country';
-import { isCorrect, type Answer } from '../quiz';
+import { isCorrect, type Answer, type Mode } from '../quiz';
 
 interface Props {
+  mode: Mode;
   answers: Answer[];
   onRetry: () => void;
   onHome: () => void;
@@ -13,7 +14,7 @@ function message(correct: number, total: number): string {
   return '最後までがんばったね！';
 }
 
-export function ResultScreen({ answers, onRetry, onHome }: Props) {
+export function ResultScreen({ mode, answers, onRetry, onHome }: Props) {
   const missed = answers.filter((a) => !isCorrect(a)).map((a) => a.question.answer);
   const correct = answers.length - missed.length;
 
@@ -39,7 +40,7 @@ export function ResultScreen({ answers, onRetry, onHome }: Props) {
               <li key={c.code}>
                 <Flag country={c} alt={`${c.name}の国旗`} />
                 <CountryShape country={c} label={`${c.name}の形`} />
-                <CountryName country={c} />
+                <CountryName country={c} capital={mode === 'capital'} />
               </li>
             ))}
           </ul>

@@ -6,6 +6,12 @@ import { isCorrect, type Answer, type Mode, type Question } from '../quiz';
 /** 正解してから次の問題へ進むまでの時間（正式名称を読めるように少し長め） */
 const NEXT_DELAY_MS = 2000;
 
+const ASK: Record<Mode, string> = {
+  flag: 'この国の国旗はどれ？',
+  shape: 'この形の国はどこ？',
+  capital: 'この国の首都はどこ？',
+};
+
 interface Props {
   mode: Mode;
   questions: Question[];
@@ -62,11 +68,14 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
       </header>
 
       <section className="question">
-        <p className="ask">{mode === 'flag' ? 'この国の国旗はどれ？' : 'この形の国はどこ？'}</p>
-        {mode === 'flag' ? (
-          <CountryName country={answer} />
-        ) : (
+        <p className="ask">{ASK[mode]}</p>
+        {mode === 'shape' ? (
           <CountryShape country={answer} label="国の形" />
+        ) : (
+          <>
+            {mode === 'capital' && <Flag country={answer} alt="" />}
+            <CountryName country={answer} />
+          </>
         )}
       </section>
 
@@ -83,6 +92,8 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
                 <Flag country={c} alt={picked ? c.name : `国旗 ${i + 1}`} />
                 {picked && <span className="flag-label">{c.name}</span>}
               </>
+            ) : mode === 'capital' ? (
+              c.capital
             ) : (
               c.name
             )}
@@ -95,7 +106,7 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
           <>
             <strong className="verdict">{correct ? '正解！' : 'おしい！'}</strong>
             <Flag country={answer} alt="" />
-            <CountryName country={answer} />
+            <CountryName country={answer} capital={mode === 'capital'} />
             {!correct && (
               <button className="btn btn-primary" onClick={next}>
                 次へ

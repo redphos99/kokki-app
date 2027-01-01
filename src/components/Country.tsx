@@ -13,12 +13,13 @@ export function CountryShape({ country, label }: { country: Country; label: stri
   );
 }
 
-/** 通称を大きく、その下に正式名称を小さく。同じ国は1行だけにする */
-export function CountryName({ country }: { country: Country }) {
+/** 通称を大きく、その下に正式名称を小さく。同じ国は1行だけにする。capital を付けると首都も出す */
+export function CountryName({ country, capital }: { country: Country; capital?: boolean }) {
   return (
     <span className="country-name">
       <span className="common">{country.name}</span>
       {country.formal !== country.name && <span className="formal">{country.formal}</span>}
+      {capital && <span className="capital">首都：{country.capital}</span>}
     </span>
   );
 }

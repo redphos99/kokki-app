@@ -1,7 +1,7 @@
 import { COUNTRIES, type Country } from './countries';
 
-/** flag: 国名 → 国旗 / shape: 国の形 → 国名 */
-export type Mode = 'flag' | 'shape';
+/** flag: 国名 → 国旗 / shape: 国の形 → 国名 / capital: 国名 → 首都 */
+export type Mode = 'flag' | 'shape' | 'capital';
 
 export interface Question {
   answer: Country;

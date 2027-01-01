@@ -8,6 +8,8 @@ export interface Country {
   name: string;
   /** 正式名称（通称と同じ国もある） */
   formal: string;
+  /** 首都（外務省の表記に合わせる） */
+  capital: string;
 }
 
 export interface Shape {

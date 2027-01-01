@@ -33,7 +33,12 @@ export default function App() {
       );
     case 'result':
       return (
-        <ResultScreen answers={screen.answers} onRetry={() => start(screen.mode)} onHome={home} />
+        <ResultScreen
+          mode={screen.mode}
+          answers={screen.answers}
+          onRetry={() => start(screen.mode)}
+          onHome={home}
+        />
       );
   }
 }

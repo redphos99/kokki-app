@@ -103,6 +103,11 @@ p {
   line-height: 1.4;
 }
 
+.capital {
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 /* ---------- ボタン ---------- */
 
 .btn {
@@ -153,7 +158,7 @@ p {
 
 .mode-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 20px;
   margin-top: 16px;
 }
@@ -190,6 +195,10 @@ p {
   font-weight: 800;
 }
 
+.mode-pic .star {
+  fill: #f5c451;
+}
+
 /* ---------- クイズ ---------- */
 
 .top-bar {
@@ -220,6 +229,12 @@ p {
 
 .question .formal {
   font-size: 1.15rem;
+}
+
+/* 首都モードの国旗。低い画面では国旗のほうを縮める */
+.question .flag {
+  flex: 0 1 180px;
+  min-height: 0;
 }
 
 .question .shape {
