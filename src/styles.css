@@ -57,7 +57,7 @@ p {
 
 .screen {
   max-width: 1000px;
-  min-height: 100dvh;
+  min-height: 100svh;
   margin: 0 auto;
   padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
   display: flex;
@@ -73,10 +73,13 @@ p {
 
 /* ---------- 国旗・形・国名 ---------- */
 
+/* 大きさは --flag-h だけで決める。幅を自動にすると、Safari で枠が横いっぱいに広がる */
 .flag {
   display: block;
-  aspect-ratio: 4 / 3;
-  border: 1px solid #b9b9c6; /* 白地の国旗でも端が分かるように */
+  flex-shrink: 0;
+  height: var(--flag-h);
+  width: calc(var(--flag-h) * 4 / 3);
+  border: 1px solid #8f8fa3; /* 白地の国旗でも端が分かるように */
   border-radius: 4px;
   background: #fff;
 }
@@ -185,8 +188,12 @@ p {
   height: 170px;
 }
 
-.mode-pic .flag,
+.mode-pic .flag {
+  --flag-h: 140px;
+}
+
 .mode-pic .shape {
+  width: 150px;
   height: 150px;
 }
 
@@ -208,13 +215,26 @@ p {
   font-weight: 700;
 }
 
+/*
+ * iPad の Safari は、スクロールや上のバーの出し入れで画面の高さが変わる。
+ * 大きさが途中で変わらないよう、国旗と形は画面の高さではなく向きと幅で決める。
+ */
 .quiz {
-  height: 100dvh;
+  --question-flag-h: min(180px, 36vw);
+  --choice-flag-h: min(240px, 27vw);
+  --shape-h: min(480px, 90vw);
+}
+
+@media (orientation: landscape) {
+  .quiz {
+    --question-flag-h: 96px;
+    --choice-flag-h: 110px;
+    --shape-h: 380px;
+  }
 }
 
 .question {
-  flex: 1 1 0;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -231,16 +251,13 @@ p {
   font-size: 1.15rem;
 }
 
-/* 首都モードの国旗。低い画面では国旗のほうを縮める */
 .question .flag {
-  flex: 0 1 180px;
-  min-height: 0;
+  --flag-h: var(--question-flag-h);
 }
 
 .question .shape {
-  flex: 1 1 0;
-  min-height: 0;
   width: 100%;
+  height: var(--shape-h);
 }
 
 .ask {
@@ -270,8 +287,7 @@ p {
 }
 
 .choice .flag {
-  width: auto;
-  height: min(24dvh, 27vw, (100dvh - 430px) / 2); /* 背の低い横向きでも国名が隠れない高さ */
+  --flag-h: var(--choice-flag-h);
 }
 
 .flag-label {
@@ -316,7 +332,7 @@ p {
 }
 
 .feedback .flag {
-  height: 60px;
+  --flag-h: 60px;
 }
 
 .feedback .common {
@@ -407,8 +423,7 @@ p {
 }
 
 .missed .flag {
-  height: 60px;
-  flex-shrink: 0;
+  --flag-h: 60px;
 }
 
 .missed .shape {
