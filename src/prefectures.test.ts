@@ -1,30 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import prefectures from './data/prefectures.json';
-import shapes from './data/prefecture-shapes.json';
-
-/** 「青森県」→「青森」。北海道はそのまま */
-const stem = (name: string) => (name === '北海道' ? name : name.replace(/[都府県市]$/, ''));
+import { hasEasyCapital, PREFECTURE_SHAPES, PREFECTURES, stem } from './prefectures';
 
 describe('都道府県のデータ', () => {
   it('47あり、番号・県名・県庁所在地が重複しない', () => {
     for (const key of ['code', 'name', 'capital'] as const) {
-      expect(new Set(prefectures.map((p) => p[key])).size).toBe(47);
+      expect(new Set(PREFECTURES.map((p) => p[key])).size).toBe(47);
     }
-    expect(prefectures).toHaveLength(47);
+    expect(PREFECTURES).toHaveLength(47);
   });
 
   it('全部に形がある', () => {
-    expect(Object.keys(shapes).sort()).toEqual(prefectures.map((p) => p.code));
-    for (const p of prefectures) expect(shapes[p.code as keyof typeof shapes].d, p.name).toMatch(/^M.+Z$/);
+    expect(Object.keys(PREFECTURE_SHAPES).sort()).toEqual(PREFECTURES.map((p) => p.code));
+    for (const p of PREFECTURES) expect(PREFECTURE_SHAPES[p.code].d, p.name).toMatch(/^M.+Z$/);
   });
 
   it('有名なものは2つずつあり、重複せず、どの県の県名・県庁所在地の名前も含まない', () => {
-    expect(new Set(prefectures.flatMap((p) => p.hints)).size).toBe(94);
+    expect(new Set(PREFECTURES.flatMap((p) => p.hints)).size).toBe(94);
     // 「津」は1文字で、ほかの言葉にも出てくるので「津市」で調べる
-    const words = prefectures.flatMap((p) => [stem(p.name), p.capital === '津市' ? '津市' : stem(p.capital)]);
-    for (const p of prefectures) {
+    const city = (c: string) => (c === '津市' ? c : c.replace(/（.*）|市$/g, ''));
+    const words = PREFECTURES.flatMap((p) => [stem(p.name), city(p.capital)]);
+    for (const p of PREFECTURES) {
       expect(p.hints, p.name).toHaveLength(2);
       for (const hint of p.hints) for (const word of words) expect(hint).not.toContain(word);
     }
+  });
+
+  it('県名と県庁所在地の名前が違う県は17（東京都と埼玉県は入れない）', () => {
+    const hard = PREFECTURES.filter((p) => !hasEasyCapital(p)).map((p) => p.capital);
+    expect(hard.join('・')).toBe(
+      '札幌市・盛岡市・仙台市・水戸市・宇都宮市・前橋市・横浜市・金沢市・甲府市・名古屋市・津市・大津市・神戸市・松江市・高松市・松山市・那覇市',
+    );
   });
 });

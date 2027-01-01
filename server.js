@@ -1,4 +1,4 @@
-// 国旗と国の形クイズを家の Wi-Fi で配信するサーバー（外部ライブラリなし）。
+// 世界と日本クイズを家の Wi-Fi で配信するサーバー（外部ライブラリなし）。
 // ビルド済みの dist/ をそのまま配るだけで、データは何も保存しない（記録は各端末のブラウザに残る）。
 // 席図表アプリ（../学校の席図表/server.js）と同じ作り。
 
@@ -69,7 +69,7 @@ server.on('error', (e) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log('国旗と国の形クイズのサーバーを起動しました');
+  console.log('世界と日本クイズのサーバーを起動しました');
   console.log(`  このPCから      : http://localhost:${PORT}`);
   console.log('  家族の端末から（Wi-Fi のアドレスを使ってください）:');
   for (const [name, addrs] of Object.entries(os.networkInterfaces())) {

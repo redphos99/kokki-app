@@ -1,8 +1,12 @@
+import type { ReactNode } from 'react';
 import { COUNTRIES } from '../countries';
 import { CountryShape, Flag } from '../components/Country';
+import { PrefectureShape } from '../components/Prefecture';
+import { PREFECTURES } from '../prefectures';
 import { QUESTION_COUNT, type Mode } from '../quiz';
 
-const byCode = (code: string) => COUNTRIES.find((c) => c.code === code)!;
+const country = (code: string) => COUNTRIES.find((c) => c.code === code)!;
+const prefecture = (name: string) => PREFECTURES.find((p) => p.name === name)!;
 
 /** 首都の絵（建物と星） */
 function CapitalMark() {
@@ -14,34 +18,69 @@ function CapitalMark() {
   );
 }
 
+/** 県庁所在地の絵（地図の印） */
+function CityMark() {
+  return (
+    <svg className="shape" viewBox="0 0 120 120" aria-hidden="true">
+      <path fillRule="evenodd" d="M60 6a38 38 0 0 1 38 38c0 27-38 70-38 70S22 71 22 44A38 38 0 0 1 60 6zm0 22a16 16 0 1 0 0 32 16 16 0 0 0 0-32z" />
+    </svg>
+  );
+}
+
+/** 有名なものの絵（りんご） */
+function AppleMark() {
+  return (
+    <svg className="shape" viewBox="0 0 120 120" aria-hidden="true">
+      <path className="leaf" d="M62 30c0-15 10-24 26-24 0 15-10 24-26 24z" />
+      <path className="apple" d="M60 40c-8-7-44-10-44 26 0 26 18 48 32 48 6 0 8-3 12-3s6 3 12 3c14 0 32-22 32-48 0-36-36-33-44-26z" />
+    </svg>
+  );
+}
+
 export function HomeScreen({ onStart }: { onStart: (mode: Mode) => void }) {
+  const card = (mode: Mode, pic: ReactNode, title: string, hint: string) => (
+    <button className="mode-btn" onClick={() => onStart(mode)}>
+      <span className="mode-pic">{pic}</span>
+      <span className="mode-title">{title}</span>
+      <span className="hint">{hint}</span>
+    </button>
+  );
+
   return (
     <main className="screen home">
-      <h1>国旗と国の形クイズ</h1>
-      <p className="hint">世界の{COUNTRIES.length}か国から{QUESTION_COUNT}問出るよ</p>
-      <div className="mode-list">
-        <button className="mode-btn" onClick={() => onStart('flag')}>
-          <span className="mode-pic">
-            <Flag country={byCode('br')} alt="" />
-          </span>
-          <span className="mode-title">国旗を当てよう</span>
-          <span className="hint">国の名前を見て、国旗を選ぶ</span>
-        </button>
-        <button className="mode-btn" onClick={() => onStart('shape')}>
-          <span className="mode-pic">
-            <CountryShape country={byCode('it')} label="" />
-          </span>
-          <span className="mode-title">国の形で当てよう</span>
-          <span className="hint">国の形を見て、名前を選ぶ</span>
-        </button>
-        <button className="mode-btn" onClick={() => onStart('capital')}>
-          <span className="mode-pic">
-            <CapitalMark />
-          </span>
-          <span className="mode-title">首都を当てよう</span>
-          <span className="hint">国の名前を見て、首都を選ぶ</span>
-        </button>
-      </div>
+      <h1>世界と日本クイズ</h1>
+      <section>
+        <h2>
+          世界 <span className="hint">{COUNTRIES.length}か国から{QUESTION_COUNT}問</span>
+        </h2>
+        <div className="mode-list">
+          {card('flag', <Flag country={country('br')} alt="" />, '国旗を当てよう', '国の名前を見て、国旗を選ぶ')}
+          {card('shape', <CountryShape country={country('it')} label="" />, '国の形で当てよう', '国の形を見て、名前を選ぶ')}
+          {card('capital', <CapitalMark />, '首都を当てよう', '国の名前を見て、首都を選ぶ')}
+        </div>
+      </section>
+      <section>
+        <h2>
+          日本 <span className="hint">{PREFECTURES.length}都道府県から{QUESTION_COUNT}問</span>
+        </h2>
+        <div className="mode-list">
+          {card('pref-shape', <PrefectureShape prefecture={prefecture('北海道')} label="" />, '県の形で当てよう', '形を見て、県の名前を選ぶ')}
+          {card('pref-capital', <CityMark />, '県庁所在地を当てよう', '県の名前を見て、選ぶ')}
+          {card('pref-famous', <AppleMark />, '有名なもので当てよう', '2つ見て、県の名前を選ぶ')}
+        </div>
+      </section>
+      {/* 元データ（CC BY 4.0）の決まりで、出典と加工したことの表示が必要 */}
+      <p className="credit">
+        都道府県の形：「
+        <a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html" target="_blank" rel="noopener">
+          国土数値情報（行政区域データ）
+        </a>
+        」（国土交通省、
+        <a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">
+          CC BY 4.0
+        </a>
+        ）をもとに加工して作成
+      </p>
     </main>
   );
 }

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-国旗と国の形クイズ。小学生向けの四択クイズで、主に iPad の Safari で使う。遊び方、データの出典、国の増やし方は `README.md` にある。
+「世界と日本クイズ」。国旗・国の形・首都と、都道府県を当てる、小学生向けの四択クイズで、主に iPad の Safari で使う。遊び方、データの出典、国の増やし方は `README.md` にある。
 
 ## 進め方
 
@@ -25,8 +25,10 @@ npm run dev       # 開発サーバー
 
 - React + TypeScript + Vite。ルーティング、状態管理、UI のライブラリは使わない。サーバーも記録の保存もない。
 - `src/App.tsx`: 画面の切り替え（最初の画面 → クイズ → 結果）
-- `src/quiz.ts`: 出題の作り方、似た国旗の組。画面に依存しないので、テストはここを中心に書く
+- `src/quiz.ts`: 出題の作り方、似た国旗の組、県庁所在地の混ぜ方。画面に依存しないので、テストはここを中心に書く
 - `src/data/countries.json`: 国名・首都・ヒント。手で直してよい
+- `src/data/prefectures.json`: 県名・県庁所在地・有名なもの。手で直してよい（出典は `scripts/prefecture_sources.json`）
+- `src/data/prefecture-shapes.json`: `scripts/build_prefectures.py` で作ったもの。手で直さない
 - `src/data/shapes.json` と `public/flags/`: `scripts/build_data.py` で作ったもの。手で直さない
 - `vite.config.ts` の `base: './'` は、GitHub Pages のサブパスで動かすために必要
 
@@ -36,6 +38,7 @@ npm run dev       # 開発サーバー
 - **国名**: 四択のボタンには通称だけを出す。正式名称は問題文や答え合わせで小さく添える。
 - **事実**: 国名・首都・ヒントを足したり変えたりするときは、外務省などの資料で確かめる。確かめられなかったものは、そう伝える。
 - **地図**: 国境は Natural Earth の「日本の立場」版を使い、ほかの版に替えない。
+- **出典の表示**: 都道府県の形の元データ（CC BY 4.0）は出典の表示が必要なので、最初の画面の表示を消さない。
 
 ## iPad の Safari で気をつけること
 

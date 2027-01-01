@@ -1,6 +1,6 @@
-import type { Country } from '../countries';
 import { CountryName, CountryShape, Flag } from '../components/Country';
-import { isCorrect, type Answer, type Mode } from '../quiz';
+import { PrefectureName, PrefectureShape } from '../components/Prefecture';
+import { isCorrect, isCountry, type Answer, type Mode, type Place } from '../quiz';
 
 interface Props {
   mode: Mode;
@@ -15,24 +15,33 @@ function message(correct: number, total: number): string {
   return '最後までがんばったね！';
 }
 
-function CountryList({ title, kind, countries, mode }: {
+function PlaceList({ title, kind, places, mode }: {
   title: string;
   kind: 'missed' | 'correct';
-  countries: Country[];
+  places: Place[];
   mode: Mode;
 }) {
-  if (countries.length === 0) return null;
+  if (places.length === 0) return null;
   return (
     <section>
       <h2>
-        {title}（{countries.length}）
+        {title}（{places.length}）
       </h2>
       <ul className={`review review-${kind}`}>
-        {countries.map((c) => (
+        {places.map((c) => (
           <li key={c.code}>
-            <Flag country={c} alt={`${c.name}の国旗`} />
-            <CountryShape country={c} label={`${c.name}の形`} />
-            <CountryName country={c} capital={mode === 'capital'} />
+            {isCountry(c) ? (
+              <>
+                <Flag country={c} alt={`${c.name}の国旗`} />
+                <CountryShape country={c} label={`${c.name}の形`} />
+                <CountryName country={c} capital={mode === 'capital'} />
+              </>
+            ) : (
+              <>
+                <PrefectureShape prefecture={c} label={`${c.name}の形`} />
+                <PrefectureName prefecture={c} capital={mode === 'pref-capital'} famous={mode === 'pref-famous'} />
+              </>
+            )}
           </li>
         ))}
       </ul>
@@ -42,6 +51,7 @@ function CountryList({ title, kind, countries, mode }: {
 
 export function ResultScreen({ mode, answers, onRetry, onHome }: Props) {
   const missed = answers.filter((a) => !isCorrect(a)).map((a) => a.question.answer);
+  const noun = answers.every((a) => isCountry(a.question.answer)) ? '国' : '都道府県';
   const correct = answers.filter(isCorrect).map((a) => a.question.answer);
 
   return (
@@ -58,8 +68,8 @@ export function ResultScreen({ mode, answers, onRetry, onHome }: Props) {
           最初の画面へ
         </button>
       </div>
-      <CountryList title="覚えておきたい国" kind="missed" countries={missed} mode={mode} />
-      <CountryList title="正解した国" kind="correct" countries={correct} mode={mode} />
+      <PlaceList title={`覚えておきたい${noun}`} kind="missed" places={missed} mode={mode} />
+      <PlaceList title={`正解した${noun}`} kind="correct" places={correct} mode={mode} />
     </main>
   );
 }
