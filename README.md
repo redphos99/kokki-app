@@ -24,9 +24,12 @@ https://redphos99.github.io/kokki-app/ を開きます（PC の起動は不要�
 npm run dev       # 開発サーバー
 npm test          # テスト
 npm run build     # ビルド（dist/）
-npm run deploy    # ビルドして GitHub Pages に公開
 npm run serve     # dist/ を家の Wi-Fi に配信（ポート 3941）
 ```
+
+## 公開
+
+`main` に変更が入ると、GitHub Actions がテストとビルドを行い、合格したときだけ公開ページを更新します。プルリクエストではテストとビルドだけを行います。
 
 ## 国を増やす・直す
 
