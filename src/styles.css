@@ -222,14 +222,14 @@ p {
 .quiz {
   --question-flag-h: min(180px, 36vw);
   --choice-flag-h: min(240px, 27vw);
-  --shape-h: min(480px, 90vw);
+  --shape-h: min(440px, 90vw);
 }
 
 @media (orientation: landscape) {
   .quiz {
     --question-flag-h: 96px;
     --choice-flag-h: 110px;
-    --shape-h: 380px;
+    --shape-h: 310px;
   }
 }
 
@@ -258,6 +258,34 @@ p {
 .question .shape {
   width: 100%;
   height: var(--shape-h);
+}
+
+/* 開いても画面がずれないよう、閉じているときと同じ高さにする */
+.hints {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hint-card {
+  display: grid;
+  place-items: center;
+  height: 64px;
+  padding: 4px 10px;
+  border: 2px dashed #d9a520;
+  border-radius: 14px;
+  background: #fff4c7;
+  color: #78350f;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.hint-card.is-open {
+  border-style: solid;
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .ask {
@@ -402,7 +430,7 @@ p {
   gap: 16px;
 }
 
-.missed {
+.review {
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
@@ -412,7 +440,7 @@ p {
   text-align: left;
 }
 
-.missed li {
+.review li {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -422,20 +450,29 @@ p {
   box-shadow: 0 2px 0 var(--line);
 }
 
-.missed .flag {
+.review .flag {
   --flag-h: 60px;
 }
 
-.missed .shape {
+.review .shape {
   width: 72px;
   height: 72px;
   flex-shrink: 0;
 }
 
-.missed .common {
+.review .common {
   font-size: 1.2rem;
 }
 
-.missed .formal {
+.review .formal {
   font-size: 0.9rem;
+}
+
+/* 左の線の色で、正解した国と間違えた国を見分ける */
+.review li {
+  border-left: 6px solid var(--oops);
+}
+
+.review-correct li {
+  border-left-color: var(--ok);
 }

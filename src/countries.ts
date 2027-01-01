@@ -10,6 +10,8 @@ export interface Country {
   formal: string;
   /** 首都（外務省の表記に合わせる） */
   capital: string;
+  /** その国の有名なもの2つ。国の形モードのヒントに使うので、国名や首都名は入れない */
+  hints: string[];
 }
 
 export interface Shape {

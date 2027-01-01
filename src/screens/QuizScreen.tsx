@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { flagUrl, type Country } from '../countries';
 import { CountryName, CountryShape, Flag } from '../components/Country';
+import { Hints } from '../components/Hints';
 import { isCorrect, type Answer, type Mode, type Question } from '../quiz';
 
 /** 正解してから次の問題へ進むまでの時間（正式名称を読めるように少し長め） */
@@ -70,7 +71,11 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
       <section className="question">
         <p className="ask">{ASK[mode]}</p>
         {mode === 'shape' ? (
-          <CountryShape country={answer} label="国の形" />
+          <>
+            <CountryShape country={answer} label="国の形" />
+            {/* 次の問題では閉じた状態に戻す */}
+            <Hints key={answer.code} hints={answer.hints} />
+          </>
         ) : (
           <>
             {mode === 'capital' && <Flag country={answer} alt="" />}

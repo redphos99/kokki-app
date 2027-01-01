@@ -1,3 +1,4 @@
+import type { Country } from '../countries';
 import { CountryName, CountryShape, Flag } from '../components/Country';
 import { isCorrect, type Answer, type Mode } from '../quiz';
 
@@ -14,15 +15,40 @@ function message(correct: number, total: number): string {
   return '最後までがんばったね！';
 }
 
+function CountryList({ title, kind, countries, mode }: {
+  title: string;
+  kind: 'missed' | 'correct';
+  countries: Country[];
+  mode: Mode;
+}) {
+  if (countries.length === 0) return null;
+  return (
+    <section>
+      <h2>
+        {title}（{countries.length}）
+      </h2>
+      <ul className={`review review-${kind}`}>
+        {countries.map((c) => (
+          <li key={c.code}>
+            <Flag country={c} alt={`${c.name}の国旗`} />
+            <CountryShape country={c} label={`${c.name}の形`} />
+            <CountryName country={c} capital={mode === 'capital'} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function ResultScreen({ mode, answers, onRetry, onHome }: Props) {
   const missed = answers.filter((a) => !isCorrect(a)).map((a) => a.question.answer);
-  const correct = answers.length - missed.length;
+  const correct = answers.filter(isCorrect).map((a) => a.question.answer);
 
   return (
     <main className="screen result">
-      <h1>{message(correct, answers.length)}</h1>
+      <h1>{message(correct.length, answers.length)}</h1>
       <p className="result-score">
-        {answers.length}問中 <strong>{correct}</strong>問正解
+        {answers.length}問中 <strong>{correct.length}</strong>問正解
       </p>
       <div className="actions">
         <button className="btn btn-primary" onClick={onRetry}>
@@ -32,20 +58,8 @@ export function ResultScreen({ mode, answers, onRetry, onHome }: Props) {
           最初の画面へ
         </button>
       </div>
-      {missed.length > 0 && (
-        <section>
-          <h2>覚えておきたい国</h2>
-          <ul className="missed">
-            {missed.map((c) => (
-              <li key={c.code}>
-                <Flag country={c} alt={`${c.name}の国旗`} />
-                <CountryShape country={c} label={`${c.name}の形`} />
-                <CountryName country={c} capital={mode === 'capital'} />
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <CountryList title="覚えておきたい国" kind="missed" countries={missed} mode={mode} />
+      <CountryList title="正解した国" kind="correct" countries={correct} mode={mode} />
     </main>
   );
 }

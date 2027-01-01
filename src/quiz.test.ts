@@ -29,6 +29,18 @@ describe('国のデータ', () => {
     }
   });
 
+  it('ヒントは2つずつあり、ほかの国と重複せず、答えの名前を含まない', () => {
+    const all = COUNTRIES.flatMap((c) => c.hints);
+    expect(new Set(all).size).toBe(100);
+    for (const c of COUNTRIES) {
+      expect(c.hints, c.name).toHaveLength(2);
+      for (const hint of c.hints) {
+        expect(hint).not.toBe('');
+        for (const word of [c.name, c.formal, c.capital]) expect(hint).not.toContain(word);
+      }
+    }
+  });
+
   it('似た国旗の組に、リストにない国が混ざっていない', () => {
     const codes = COUNTRIES.map((c) => c.code);
     for (const code of SIMILAR_FLAGS.flat()) expect(codes).toContain(code);
