@@ -4,6 +4,7 @@ import { CountryName, CountryShape, Flag } from '../components/Country';
 import { Hints } from '../components/Hints';
 import { FindMap, JapanMap } from '../components/JapanMap';
 import { PrefectureName, PrefectureShape } from '../components/Prefecture';
+import { WorldMap } from '../components/WorldMap';
 import { PREFECTURES, type Prefecture } from '../prefectures';
 import { isCorrect, isCountry, type Answer, type Mode, type Place, type Question } from '../quiz';
 
@@ -14,6 +15,7 @@ const ASK: Record<Mode, string> = {
   flag: 'この国の国旗はどれ？',
   shape: 'この形の国はどこ？',
   capital: 'この国の首都はどこ？',
+  map: '色をぬった国はどこ？',
   'pref-map': '色をぬった所はどこ？',
   'pref-shape': 'この形の都道府県はどこ？',
   'pref-capital': '県庁所在地はどこ？',
@@ -42,6 +44,7 @@ function Prompt({ mode, answer }: { mode: Mode; answer: Place }) {
       </>
     );
   }
+  if (mode === 'map') return <WorldMap country={answer} label="1つの国に色をぬった世界地図" zoom />;
   if (mode === 'shape') {
     return (
       <>
