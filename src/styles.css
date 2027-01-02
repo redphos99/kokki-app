@@ -135,6 +135,42 @@ p {
   stroke-width: 3;
 }
 
+.land.is-answer {
+  fill: var(--ok);
+}
+
+.land.is-missed {
+  fill: #f59e0b;
+}
+
+/* タップで選ぶ地図。cursor は、Safari でタップを受け取るためにも必要 */
+.find-map {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.find-map.is-done {
+  cursor: default;
+}
+
+.find-map .map-frame {
+  pointer-events: all;
+}
+
+.find-map .map-ring {
+  pointer-events: none;
+}
+
+.tap-area {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 50;
+  stroke-linejoin: round;
+  pointer-events: stroke;
+}
+
 .map-sea {
   fill: #e3f1fa;
 }
@@ -168,7 +204,11 @@ p {
   box-shadow: 0 4px 0 #b3c7f5;
 }
 
-.btn:active {
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.btn:active:not(:disabled) {
   transform: translateY(3px);
 }
 
@@ -264,20 +304,50 @@ p {
   fill: #3f9d4f;
 }
 
-/* 4つのボタンは、2つずつか4つ並べる（3つと1つに分かれないように） */
+.mode-pic .handle {
+  fill: #b7791f;
+}
+
+/* 5つのボタンは、幅に合わせて「2・2・1」「3・2」「5」で並べ、すき間を作らない */
 @media (min-width: 560px) {
-  .mode-list-4 {
+  .mode-list-5 {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .mode-list-5 .mode-btn:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 760px) {
+  .mode-list-5 {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .mode-list-5 .mode-btn {
+    grid-column: span 2;
+  }
+
+  .mode-list-5 .mode-btn:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 
 @media (min-width: 900px) {
-  .mode-list-4 {
-    grid-template-columns: repeat(4, 1fr);
+  .mode-list-5 {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
   }
 
-  .mode-list-4 .mode-title {
-    font-size: 1.25rem;
+  .mode-list-5 .mode-btn,
+  .mode-list-5 .mode-btn:nth-child(n + 4) {
+    grid-column: auto;
+    padding-inline: 4px;
+  }
+
+  .mode-list-5 .mode-title {
+    font-size: 1rem;
+    line-height: 1.8;
   }
 }
 
@@ -294,7 +364,7 @@ p {
   fill: #cdbf98;
 }
 
-/* 7つのボタンが、スクロールしなくても見えるようにする */
+/* 8つのボタンが、スクロールしなくても見えるようにする */
 .home {
   --pic-h: 120px;
 }
@@ -541,6 +611,65 @@ p {
   .quiz-side .choices {
     grid-template-columns: 1fr;
     align-content: center;
+  }
+}
+
+/* 地図でさがす。地図をできるだけ大きくする */
+.quiz-pref-find {
+  --map-h: min(590px, 94vw);
+}
+
+.quiz-pref-find .question {
+  gap: 0;
+}
+
+.decide {
+  align-self: center;
+  min-width: 260px;
+}
+
+/* せまい画面では、答え合わせを2段にする */
+.quiz-pref-find .feedback {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.picked-note {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* 横向きでは、地図を左に大きく、問題・ボタン・答え合わせを右に並べる */
+@media (orientation: landscape) and (min-width: 800px) {
+  .quiz-pref-find {
+    --map-h: 530px;
+    display: grid;
+    grid-template: 'bar bar' auto 'map ask' 1fr 'map decide' auto 'map feedback' auto / 1.5fr 1fr;
+    column-gap: 24px;
+  }
+
+  .quiz-pref-find .top-bar {
+    grid-area: bar;
+  }
+
+  .quiz-pref-find .question {
+    grid-area: ask;
+  }
+
+  .quiz-pref-find .find-map {
+    grid-area: map;
+    align-self: center;
+  }
+
+  .quiz-pref-find .decide {
+    grid-area: decide;
+    justify-self: center;
+  }
+
+  .quiz-pref-find .feedback {
+    grid-area: feedback;
+    align-content: center;
+    min-height: 240px;
   }
 }
 
