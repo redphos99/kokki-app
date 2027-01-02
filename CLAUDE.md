@@ -29,6 +29,7 @@ npm run dev       # 開発サーバー
 - `src/data/countries.json`: 国名・首都・ヒント。手で直してよい
 - `src/data/prefectures.json`: 県名・県庁所在地・有名なもの。手で直してよい（出典は `scripts/prefecture_sources.json`）
 - `src/data/prefecture-shapes.json` と `src/data/japan-map.json`: `scripts/build_prefectures.py` と `scripts/build_japan_map.py` で作ったもの。手で直さない
+- `src/data/world-map.json`: `scripts/build_world_map.py` で作ったもの。手で直さない
 - `src/data/shapes.json` と `public/flags/`: `scripts/build_data.py` で作ったもの。手で直さない
 - `vite.config.ts` の `base: './'` は、GitHub Pages のサブパスで動かすために必要
 

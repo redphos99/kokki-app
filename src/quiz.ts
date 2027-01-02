@@ -1,8 +1,8 @@
 import { COUNTRIES, type Country } from './countries';
 import { hasEasyCapital, PREFECTURES, type Prefecture } from './prefectures';
 
-/** flag: 国名 → 国旗 / shape: 国の形 → 国名 / capital: 国名 → 首都 */
-export type WorldMode = 'flag' | 'shape' | 'capital';
+/** flag: 国名 → 国旗 / shape: 国の形 → 国名 / capital: 国名 → 首都 / map: 世界地図の場所 → 国名 */
+export type WorldMode = 'flag' | 'shape' | 'capital' | 'map';
 /** pref-map: 日本地図の場所 → 県名 / pref-shape: 形 → 県名 / pref-capital: 県名 → 県庁所在地 / pref-famous: 有名なもの → 県名 / pref-find: 県名 → 日本地図の場所 */
 export type JapanMode = 'pref-map' | 'pref-shape' | 'pref-capital' | 'pref-famous' | 'pref-find';
 export type Mode = WorldMode | JapanMode;

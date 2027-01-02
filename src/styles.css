@@ -118,6 +118,12 @@ p {
   overflow: visible; /* 端の県を囲む丸が切れないように */
 }
 
+.world-map {
+  display: block;
+  width: 100%;
+  height: var(--map-h);
+}
+
 .land {
   fill: #efe3c2;
   stroke: #8d8468;
@@ -308,6 +314,23 @@ p {
   fill: #b7791f;
 }
 
+/* 4つのボタンは、2つずつか4つ並べる（3つと1つに分かれないように） */
+@media (min-width: 560px) {
+  .mode-list-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 900px) {
+  .mode-list-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .mode-list-4 .mode-title {
+    font-size: 1.25rem;
+  }
+}
+
 /* 5つのボタンは、幅に合わせて「2・2・1」「3・2」「5」で並べ、すき間を作らない */
 @media (min-width: 560px) {
   .mode-list-5 {
@@ -355,6 +378,11 @@ p {
   --map-h: var(--pic-h);
 }
 
+.mode-pic .world-map {
+  width: calc(var(--pic-h) * 2);
+  height: var(--pic-h);
+}
+
 /* 小さい絵では、県境の線が込み合うので描かない */
 .mode-pic .land {
   stroke: none;
@@ -364,19 +392,23 @@ p {
   fill: #cdbf98;
 }
 
-/* 8つのボタンが、スクロールしなくても見えるようにする */
+/* 9つのボタンが、スクロールしなくても見えるようにする */
 .home {
-  --pic-h: 120px;
+  --pic-h: 88px;
+  gap: 12px;
+}
+
+.home .mode-btn {
+  gap: 2px;
+  padding: 14px 8px;
 }
 
 @media (orientation: landscape) {
   .home {
     --pic-h: 84px;
-    gap: 12px;
   }
 
   .home .mode-btn {
-    gap: 2px;
     padding: 12px 8px;
   }
 }
@@ -596,6 +628,22 @@ p {
   color: var(--oops);
 }
 
+/* スマホの幅では、国名がつぶれないように2段にする */
+@media (max-width: 559px) {
+  .feedback {
+    flex-wrap: wrap;
+  }
+
+  .feedback .country-name {
+    flex: 1 1 130px;
+  }
+
+  .choice {
+    padding: 10px 4px;
+    font-size: 1.15rem;
+  }
+}
+
 /* 横向きでは、形を左・選択肢を右に並べて形を大きく見せる */
 @media (orientation: landscape) and (min-width: 800px) {
   .quiz-side {
@@ -611,6 +659,69 @@ p {
   .quiz-side .choices {
     grid-template-columns: 1fr;
     align-content: center;
+  }
+}
+
+/* 世界の場所。地図と拡大した枠を縦に並べるので、縦長に場所を取る */
+.quiz-map {
+  --map-h: min(540px, 74vw);
+}
+
+@media (orientation: landscape) and (min-width: 800px) {
+  .quiz-map {
+    --map-h: 500px;
+    display: grid;
+    grid-template: 'bar bar' auto 'map ask' auto 'map choices' 1fr 'map feedback' auto / 1.7fr 1fr;
+    column-gap: 24px;
+  }
+
+  .quiz-map .top-bar {
+    grid-area: bar;
+  }
+
+  /* 問題文と地図を、別々の場所に置く */
+  .quiz-map .question {
+    display: contents;
+  }
+
+  .quiz-map .ask {
+    grid-area: ask;
+    text-align: center;
+  }
+
+  .quiz-map .world-map {
+    grid-area: map;
+    align-self: center;
+  }
+
+  .quiz-map .choices {
+    grid-area: choices;
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 10px;
+  }
+
+  .quiz-map .choice {
+    min-height: 58px;
+    padding: 4px;
+  }
+
+  .quiz-map .feedback {
+    grid-area: feedback;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px 12px;
+    min-height: 150px;
+    padding: 8px 14px;
+  }
+
+  /* 正式名称が長い国でも、国旗の横に収める */
+  .quiz-map .feedback .country-name {
+    flex: 1 1 130px;
+  }
+
+  .quiz-map .feedback .formal {
+    font-size: 0.9rem;
   }
 }
 

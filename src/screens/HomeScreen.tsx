@@ -3,6 +3,7 @@ import { COUNTRIES } from '../countries';
 import { CountryShape, Flag } from '../components/Country';
 import { JapanMap } from '../components/JapanMap';
 import { PrefectureShape } from '../components/Prefecture';
+import { WorldMap } from '../components/WorldMap';
 import { PREFECTURES } from '../prefectures';
 import { QUESTION_COUNT, type Mode } from '../quiz';
 
@@ -64,7 +65,8 @@ export function HomeScreen({ onStart }: { onStart: (mode: Mode) => void }) {
         <h2>
           世界 <span className="hint">{COUNTRIES.length}か国から{QUESTION_COUNT}問</span>
         </h2>
-        <div className="mode-list">
+        <div className="mode-list mode-list-4">
+          {card('map', <WorldMap country={country('au')} label="" />, '場所で当てよう', '世界地図を見て、国を選ぶ')}
           {card('flag', <Flag country={country('br')} alt="" />, '国旗を当てよう', '国の名前を見て、国旗を選ぶ')}
           {card('shape', <CountryShape country={country('it')} label="" />, '国の形で当てよう', '国の形を見て、名前を選ぶ')}
           {card('capital', <CapitalMark />, '首都を当てよう', '国の名前を見て、首都を選ぶ')}

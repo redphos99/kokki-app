@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTRIES, SHAPES } from './countries';
+import worldMap from './data/world-map.json';
 import { hasEasyCapital, PREFECTURES, type Prefecture } from './prefectures';
 import { generateQuestions, isCorrect, isCountry, looksSimilar, SIMILAR_FLAGS, type Mode } from './quiz';
 
@@ -30,6 +31,18 @@ describe('国のデータ', () => {
     }
   });
 
+  it('世界地図に全部の国があり、地図からはみ出さない', () => {
+    const areas: Record<string, { d: string; box: number[] }> = worldMap.countries;
+    expect(Object.keys(areas).sort()).toEqual(COUNTRIES.map((c) => c.code).sort());
+    for (const c of COUNTRIES) {
+      const { d, box: [x, y, w, h] } = areas[c.code];
+      expect(d, c.name).toMatch(/^M.+Z$/);
+      expect(Math.min(x, y), c.name).toBeGreaterThanOrEqual(0);
+      expect(x + w, c.name).toBeLessThanOrEqual(worldMap.w);
+      expect(y + h, c.name).toBeLessThanOrEqual(worldMap.h);
+    }
+  });
+
   it('ヒントは2つずつあり、ほかの国と重複せず、答えの名前を含まない', () => {
     const all = COUNTRIES.flatMap((c) => c.hints);
     expect(new Set(all).size).toBe(100);
@@ -48,7 +61,7 @@ describe('国のデータ', () => {
   });
 });
 
-const WORLD: Mode[] = ['flag', 'shape', 'capital'];
+const WORLD: Mode[] = ['flag', 'shape', 'capital', 'map'];
 const JAPAN: Mode[] = ['pref-map', 'pref-shape', 'pref-capital', 'pref-famous', 'pref-find'];
 
 const ALL: Mode[] = [...WORLD, ...JAPAN];
