@@ -49,7 +49,7 @@ describe('国のデータ', () => {
 });
 
 const WORLD: Mode[] = ['flag', 'shape', 'capital'];
-const JAPAN: Mode[] = ['pref-shape', 'pref-capital', 'pref-famous'];
+const JAPAN: Mode[] = ['pref-map', 'pref-shape', 'pref-capital', 'pref-famous'];
 
 describe.each<Mode>([...WORLD, ...JAPAN])('出題（%s）', (mode) => {
   const rounds = Array.from({ length: 500 }, (_, i) => generateQuestions(mode, seeded(i)));

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import japanMap from './data/japan-map.json';
 import { hasEasyCapital, PREFECTURE_SHAPES, PREFECTURES, stem } from './prefectures';
 
 describe('都道府県のデータ', () => {
@@ -12,6 +13,18 @@ describe('都道府県のデータ', () => {
   it('全部に形がある', () => {
     expect(Object.keys(PREFECTURE_SHAPES).sort()).toEqual(PREFECTURES.map((p) => p.code));
     for (const p of PREFECTURES) expect(PREFECTURE_SHAPES[p.code].d, p.name).toMatch(/^M.+Z$/);
+  });
+
+  it('日本地図に全部の県があり、沖縄県だけが枠の中にある', () => {
+    const areas: Record<string, { d: string; box: number[] }> = japanMap.prefectures;
+    expect(Object.keys(areas).sort()).toEqual(PREFECTURES.map((p) => p.code));
+    const [ix, iy, iw, ih] = japanMap.inset;
+    for (const p of PREFECTURES) {
+      const { d, box: [x, y, w, h] } = areas[p.code];
+      expect(d, p.name).toMatch(/^M.+Z$/);
+      const overlaps = x < ix + iw && x + w > ix && y < iy + ih && y + h > iy;
+      expect(overlaps, p.name).toBe(p.name === '沖縄県');
+    }
   });
 
   it('有名なものは2つずつあり、重複せず、どの県の県名・県庁所在地の名前も含まない', () => {

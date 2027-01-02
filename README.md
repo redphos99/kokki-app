@@ -10,6 +10,7 @@
 
 日本（47都道府県から）
 
+- **場所で当てよう**: 日本地図で色を塗った県の名前を選ぶ。小さい県は、まわりを円の中に拡大して見せる
 - **県の形で当てよう**: 都道府県の形を見て県名を選ぶ
 - **県庁所在地を当てよう**: 県名を見て県庁所在地を選ぶ。10問中7問は、県名と名前が違う県から出す
 - **有名なもので当てよう**: 有名なもの2つを見て県名を選ぶ
@@ -60,6 +61,7 @@ npm run serve     # dist/ を家の Wi-Fi に配信（ポート 3941）
 
 - `src/data/prefectures.json`: 県名・県庁所在地・有名なもの2つ。手で直してよい。直したら `scripts/prefecture_sources.json` の出典も直す
 - `src/data/prefecture-shapes.json`: `scripts/build_prefectures.py` で作ったもの。手で直さない
+- `src/data/japan-map.json`: 日本地図。`scripts/build_japan_map.py` で作ったもの。手で直さない。沖縄県は左上の枠に大きくして入れている
 - 確認用の一覧: `python -I scripts/make_prefectures_check.py` で `prefectures-check.html` を作り、ブラウザで開く
 - 形: 「[国土数値情報（行政区域データ）](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html)」（国土交通省、2026年1月1日時点、CC BY 4.0）をもとに加工して作成。**出典の表示が必要**なので、最初の画面の下にも載せている
 - 琵琶湖の形だけは Natural Earth（パブリックドメイン）
