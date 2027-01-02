@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { flagUrl } from '../countries';
 import { CountryName, CountryShape, Flag } from '../components/Country';
 import { Hints } from '../components/Hints';
-import { JapanMap } from '../components/JapanMap';
+import { FindMap, JapanMap } from '../components/JapanMap';
 import { PrefectureName, PrefectureShape } from '../components/Prefecture';
+import { PREFECTURES, type Prefecture } from '../prefectures';
 import { isCorrect, isCountry, type Answer, type Mode, type Place, type Question } from '../quiz';
 
 /** 正解してから次の問題へ進むまでの時間（正式名称を読めるように少し長め） */
@@ -17,6 +18,7 @@ const ASK: Record<Mode, string> = {
   'pref-shape': 'この形の都道府県はどこ？',
   'pref-capital': '県庁所在地はどこ？',
   'pref-famous': 'この2つが有名なのはどこ？',
+  'pref-find': 'どこにあるかな？ 地図をタップしてね',
 };
 
 function Prompt({ mode, answer }: { mode: Mode; answer: Place }) {
@@ -34,7 +36,8 @@ function Prompt({ mode, answer }: { mode: Mode; answer: Place }) {
     }
     return (
       <>
-        <PrefectureShape prefecture={answer} label="" />
+        {/* 形を出すと地図で見つけやすくなりすぎるので、pref-find では名前だけ */}
+        {mode === 'pref-capital' && <PrefectureShape prefecture={answer} label="" />}
         <PrefectureName prefecture={answer} />
       </>
     );
@@ -67,6 +70,9 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [picked, setPicked] = useState<Place | null>(null);
 
+  /** pref-find で、決める前に地図で選んでいる県 */
+  const [selected, setSelected] = useState<Prefecture | null>(null);
+
   const question = questions[answers.length];
   const { answer, choices } = question;
   const correct = picked !== null && picked.code === answer.code;
@@ -77,6 +83,7 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
     if (all.length === questions.length) return onFinish(all);
     setAnswers(all);
     setPicked(null);
+    setSelected(null);
   };
 
   useEffect(() => {
@@ -119,27 +126,46 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
         <Prompt mode={mode} answer={answer} />
       </section>
 
-      <div className="choices">
-        {choices.map((c, i) => (
+      {mode === 'pref-find' && !isCountry(answer) ? (
+        <>
+          {/* 次の問題では、拡大した円を消す */}
+          <FindMap
+            key={answer.code}
+            selected={selected}
+            answer={picked && answer}
+            onSelect={(code) => setSelected(PREFECTURES.find((p) => p.code === code) ?? null)}
+          />
           <button
-            key={`${answers.length}-${c.code}`}
-            className={`choice${stateOf(c)}`}
-            disabled={picked !== null}
-            onClick={() => setPicked(c)}
+            className="btn btn-primary decide"
+            disabled={!selected || picked !== null}
+            onClick={() => setPicked(selected)}
           >
-            {mode === 'flag' && isCountry(c) ? (
-              <>
-                <Flag country={c} alt={picked ? c.name : `国旗 ${i + 1}`} />
-                {picked && <span className="flag-label">{c.name}</span>}
-              </>
-            ) : isCapital ? (
-              c.capital
-            ) : (
-              c.name
-            )}
+            ここにする
           </button>
-        ))}
-      </div>
+        </>
+      ) : (
+        <div className="choices">
+          {choices.map((c, i) => (
+            <button
+              key={`${answers.length}-${c.code}`}
+              className={`choice${stateOf(c)}`}
+              disabled={picked !== null}
+              onClick={() => setPicked(c)}
+            >
+              {mode === 'flag' && isCountry(c) ? (
+                <>
+                  <Flag country={c} alt={picked ? c.name : `国旗 ${i + 1}`} />
+                  {picked && <span className="flag-label">{c.name}</span>}
+                </>
+              ) : isCapital ? (
+                c.capital
+              ) : (
+                c.name
+              )}
+            </button>
+          ))}
+        </div>
+      )}
 
       <section className={`feedback${picked ? (correct ? ' ok' : ' oops') : ''}`} aria-live="polite">
         {picked && (
@@ -155,6 +181,13 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
                 <PrefectureShape prefecture={answer} label="" />
                 <PrefectureName prefecture={answer} capital={isCapital} />
               </>
+            )}
+            {mode === 'pref-find' && !correct && (
+              <span className="picked-note">
+                正解は緑の所。
+                <br />
+                選んだのは{picked.name}
+              </span>
             )}
             {!correct && (
               <button className="btn btn-primary" onClick={next}>

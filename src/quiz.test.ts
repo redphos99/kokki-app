@@ -49,9 +49,13 @@ describe('国のデータ', () => {
 });
 
 const WORLD: Mode[] = ['flag', 'shape', 'capital'];
-const JAPAN: Mode[] = ['pref-map', 'pref-shape', 'pref-capital', 'pref-famous'];
+const JAPAN: Mode[] = ['pref-map', 'pref-shape', 'pref-capital', 'pref-famous', 'pref-find'];
 
-describe.each<Mode>([...WORLD, ...JAPAN])('出題（%s）', (mode) => {
+const ALL: Mode[] = [...WORLD, ...JAPAN];
+/** 地図でさがすモードだけは四択ではない */
+const FOUR_CHOICES = ALL.filter((mode) => mode !== 'pref-find');
+
+describe.each(ALL)('出題（%s）', (mode) => {
   const rounds = Array.from({ length: 500 }, (_, i) => generateQuestions(mode, seeded(i)));
 
   it('世界のモードには国だけ、日本のモードには都道府県だけが出る', () => {
@@ -72,6 +76,11 @@ describe.each<Mode>([...WORLD, ...JAPAN])('出題（%s）', (mode) => {
     }
   });
 
+});
+
+describe.each(FOUR_CHOICES)('四択（%s）', (mode) => {
+  const rounds = Array.from({ length: 500 }, (_, i) => generateQuestions(mode, seeded(i)));
+
   it('選択肢は重複のない4つで、正解が必ず1つ入る', () => {
     for (const q of rounds.flat()) {
       expect(new Set(q.choices.map((c) => c.code)).size).toBe(4);
@@ -84,6 +93,13 @@ describe.each<Mode>([...WORLD, ...JAPAN])('出題（%s）', (mode) => {
     for (const q of rounds.flat()) counts[q.choices.indexOf(q.answer)]++;
     for (const n of counts) expect(n / 5000).toBeCloseTo(0.25, 1);
   });
+});
+
+it('地図でさがすモードでは、47都道府県のどれでも選べて、正解は1つだけ', () => {
+  for (const q of generateQuestions('pref-find', seeded(1))) {
+    expect(q.choices).toHaveLength(47);
+    expect(q.choices.filter((picked) => isCorrect({ question: q, picked }))).toEqual([q.answer]);
+  }
 });
 
 it('国旗の四択に、似た国旗が並ばない', () => {

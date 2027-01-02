@@ -3,8 +3,8 @@ import { hasEasyCapital, PREFECTURES, type Prefecture } from './prefectures';
 
 /** flag: 国名 → 国旗 / shape: 国の形 → 国名 / capital: 国名 → 首都 */
 export type WorldMode = 'flag' | 'shape' | 'capital';
-/** pref-map: 日本地図の場所 → 県名 / pref-shape: 形 → 県名 / pref-capital: 県名 → 県庁所在地 / pref-famous: 有名なもの → 県名 */
-export type JapanMode = 'pref-map' | 'pref-shape' | 'pref-capital' | 'pref-famous';
+/** pref-map: 日本地図の場所 → 県名 / pref-shape: 形 → 県名 / pref-capital: 県名 → 県庁所在地 / pref-famous: 有名なもの → 県名 / pref-find: 県名 → 日本地図の場所 */
+export type JapanMode = 'pref-map' | 'pref-shape' | 'pref-capital' | 'pref-famous' | 'pref-find';
 export type Mode = WorldMode | JapanMode;
 
 /** 問題になるもの。国か都道府県 */
@@ -13,7 +13,8 @@ export const isCountry = (p: Place): p is Country => 'formal' in p;
 
 export interface Question {
   answer: Place;
-  choices: Place[];
+  /** 選べるもの。四択では4つ、pref-find では47都道府県の全部 */
+  choices: readonly Place[];
 }
 
 export interface Answer {
@@ -95,6 +96,10 @@ export function generateQuestions(mode: Mode, rand: () => number = Math.random):
       return shuffle(PREFECTURES, rand)
         .slice(0, QUESTION_COUNT)
         .map((answer) => ({ answer, choices: makeChoices(answer, PREFECTURES, rand) }));
+    case 'pref-find':
+      return shuffle(PREFECTURES, rand)
+        .slice(0, QUESTION_COUNT)
+        .map((answer) => ({ answer, choices: PREFECTURES }));
     default:
       return worldQuestions(mode, rand);
   }

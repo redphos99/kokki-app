@@ -38,6 +38,16 @@ function AppleMark() {
   );
 }
 
+/** 地図でさがす絵（虫めがね） */
+function SearchMark() {
+  return (
+    <svg className="shape" viewBox="0 0 120 120" aria-hidden="true">
+      <path className="handle" d="M74 84l10-10 28 28a7 7 0 0 1-10 10z" />
+      <path fillRule="evenodd" d="M50 8a42 42 0 1 0 0 84 42 42 0 0 0 0-84zm0 12a30 30 0 1 1 0 60 30 30 0 0 1 0-60z" />
+    </svg>
+  );
+}
+
 export function HomeScreen({ onStart }: { onStart: (mode: Mode) => void }) {
   const card = (mode: Mode, pic: ReactNode, title: string, hint: string) => (
     <button className="mode-btn" onClick={() => onStart(mode)}>
@@ -64,11 +74,12 @@ export function HomeScreen({ onStart }: { onStart: (mode: Mode) => void }) {
         <h2>
           日本 <span className="hint">{PREFECTURES.length}都道府県から{QUESTION_COUNT}問</span>
         </h2>
-        <div className="mode-list mode-list-4">
+        <div className="mode-list mode-list-5">
           {card('pref-map', <JapanMap prefecture={prefecture('北海道')} label="" />, '場所で当てよう', '地図を見て、県を選ぶ')}
           {card('pref-shape', <PrefectureShape prefecture={prefecture('北海道')} label="" />, '県の形で当てよう', '形を見て、県を選ぶ')}
           {card('pref-capital', <CityMark />, '県庁所在地を当てよう', '県の名前を見て選ぶ')}
           {card('pref-famous', <AppleMark />, '有名なもので当てよう', '2つ見て、県を選ぶ')}
+          {card('pref-find', <SearchMark />, '地図でさがそう', '県の場所をタップする')}
         </div>
       </section>
       {/* 元データ（CC BY 4.0）の決まりで、出典と加工したことの表示が必要 */}
