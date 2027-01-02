@@ -3,8 +3,8 @@ import { hasEasyCapital, PREFECTURES, type Prefecture } from './prefectures';
 
 /** flag: 国名 → 国旗 / shape: 国の形 → 国名 / capital: 国名 → 首都 */
 export type WorldMode = 'flag' | 'shape' | 'capital';
-/** pref-shape: 形 → 県名 / pref-capital: 県名 → 県庁所在地 / pref-famous: 有名なもの → 県名 */
-export type JapanMode = 'pref-shape' | 'pref-capital' | 'pref-famous';
+/** pref-map: 日本地図の場所 → 県名 / pref-shape: 形 → 県名 / pref-capital: 県名 → 県庁所在地 / pref-famous: 有名なもの → 県名 */
+export type JapanMode = 'pref-map' | 'pref-shape' | 'pref-capital' | 'pref-famous';
 export type Mode = WorldMode | JapanMode;
 
 /** 問題になるもの。国か都道府県 */
@@ -89,6 +89,7 @@ export function generateQuestions(mode: Mode, rand: () => number = Math.random):
   switch (mode) {
     case 'pref-capital':
       return capitalQuestions(rand);
+    case 'pref-map':
     case 'pref-shape':
     case 'pref-famous':
       return shuffle(PREFECTURES, rand)

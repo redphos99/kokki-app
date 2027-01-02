@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { flagUrl } from '../countries';
 import { CountryName, CountryShape, Flag } from '../components/Country';
 import { Hints } from '../components/Hints';
+import { JapanMap } from '../components/JapanMap';
 import { PrefectureName, PrefectureShape } from '../components/Prefecture';
 import { isCorrect, isCountry, type Answer, type Mode, type Place, type Question } from '../quiz';
 
@@ -12,6 +13,7 @@ const ASK: Record<Mode, string> = {
   flag: 'この国の国旗はどれ？',
   shape: 'この形の国はどこ？',
   capital: 'この国の首都はどこ？',
+  'pref-map': '色をぬった所はどこ？',
   'pref-shape': 'この形の都道府県はどこ？',
   'pref-capital': '県庁所在地はどこ？',
   'pref-famous': 'この2つが有名なのはどこ？',
@@ -19,6 +21,7 @@ const ASK: Record<Mode, string> = {
 
 function Prompt({ mode, answer }: { mode: Mode; answer: Place }) {
   if (!isCountry(answer)) {
+    if (mode === 'pref-map') return <JapanMap prefecture={answer} label="1つの県に色をぬった日本地図" />;
     if (mode === 'pref-shape') return <PrefectureShape prefecture={answer} label="都道府県の形" />;
     if (mode === 'pref-famous') {
       return (
@@ -96,7 +99,7 @@ export function QuizScreen({ mode, questions, onFinish, onQuit }: Props) {
     return c.code === picked.code ? ' is-missed' : ' is-dim';
   };
 
-  const isShape = mode === 'shape' || mode === 'pref-shape';
+  const isShape = mode === 'shape' || mode === 'pref-shape' || mode === 'pref-map';
   const isCapital = mode === 'capital' || mode === 'pref-capital';
 
   return (

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { COUNTRIES } from '../countries';
 import { CountryShape, Flag } from '../components/Country';
+import { JapanMap } from '../components/JapanMap';
 import { PrefectureShape } from '../components/Prefecture';
 import { PREFECTURES } from '../prefectures';
 import { QUESTION_COUNT, type Mode } from '../quiz';
@@ -63,10 +64,11 @@ export function HomeScreen({ onStart }: { onStart: (mode: Mode) => void }) {
         <h2>
           日本 <span className="hint">{PREFECTURES.length}都道府県から{QUESTION_COUNT}問</span>
         </h2>
-        <div className="mode-list">
-          {card('pref-shape', <PrefectureShape prefecture={prefecture('北海道')} label="" />, '県の形で当てよう', '形を見て、県の名前を選ぶ')}
-          {card('pref-capital', <CityMark />, '県庁所在地を当てよう', '県の名前を見て、選ぶ')}
-          {card('pref-famous', <AppleMark />, '有名なもので当てよう', '2つ見て、県の名前を選ぶ')}
+        <div className="mode-list mode-list-4">
+          {card('pref-map', <JapanMap prefecture={prefecture('北海道')} label="" />, '場所で当てよう', '地図を見て、県を選ぶ')}
+          {card('pref-shape', <PrefectureShape prefecture={prefecture('北海道')} label="" />, '県の形で当てよう', '形を見て、県を選ぶ')}
+          {card('pref-capital', <CityMark />, '県庁所在地を当てよう', '県の名前を見て選ぶ')}
+          {card('pref-famous', <AppleMark />, '有名なもので当てよう', '2つ見て、県を選ぶ')}
         </div>
       </section>
       {/* 元データ（CC BY 4.0）の決まりで、出典と加工したことの表示が必要 */}

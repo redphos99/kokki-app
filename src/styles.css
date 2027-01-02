@@ -111,6 +111,40 @@ p {
   line-height: 1.4;
 }
 
+.japan-map {
+  display: block;
+  width: 100%;
+  height: var(--map-h);
+  overflow: visible; /* 端の県を囲む丸が切れないように */
+}
+
+.land {
+  fill: #efe3c2;
+  stroke: #8d8468;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.land.is-target {
+  fill: var(--primary);
+}
+
+.map-frame {
+  fill: none;
+  stroke: #8d8468;
+  stroke-width: 3;
+}
+
+.map-sea {
+  fill: #e3f1fa;
+}
+
+.map-ring {
+  fill: none;
+  stroke: var(--oops);
+  stroke-width: 5;
+}
+
 /* ---------- ボタン ---------- */
 
 .btn {
@@ -230,9 +264,39 @@ p {
   fill: #3f9d4f;
 }
 
-/* 6つのボタンが、スクロールしなくても見えるようにする */
+/* 4つのボタンは、2つずつか4つ並べる（3つと1つに分かれないように） */
+@media (min-width: 560px) {
+  .mode-list-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 900px) {
+  .mode-list-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .mode-list-4 .mode-title {
+    font-size: 1.25rem;
+  }
+}
+
+.mode-pic .japan-map {
+  --map-h: var(--pic-h);
+}
+
+/* 小さい絵では、県境の線が込み合うので描かない */
+.mode-pic .land {
+  stroke: none;
+}
+
+.mode-pic .land:not(.is-target) {
+  fill: #cdbf98;
+}
+
+/* 7つのボタンが、スクロールしなくても見えるようにする */
 .home {
-  --pic-h: 170px;
+  --pic-h: 120px;
 }
 
 @media (orientation: landscape) {
@@ -264,6 +328,7 @@ p {
   --question-flag-h: min(180px, 36vw);
   --choice-flag-h: min(240px, 27vw);
   --shape-h: min(440px, 90vw);
+  --map-h: min(540px, 94vw);
 }
 
 @media (orientation: landscape) {
@@ -271,6 +336,7 @@ p {
     --question-flag-h: 96px;
     --choice-flag-h: 110px;
     --shape-h: 310px;
+    --map-h: 390px;
   }
 }
 
